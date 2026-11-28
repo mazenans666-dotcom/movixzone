@@ -1,0 +1,16 @@
+إصلاح مشغّل MovixZone - النسخة الثانية
+
+1) استبدل ملفات المشروع بهذه النسخة كاملة، ولا تنسخ server.js وحده إلى مجلد مختلف.
+2) أوقف السيرفر القديم بالكامل (Ctrl+C في نافذة Node) ثم شغّل RUN.bat من المجلد الجديد.
+3) افتح http://localhost:3000/api/health وتأكد أن الحالة ok.
+4) صفحة /watch/:id تقرأ episodes.link أولاً ثم episode_servers.server_url، ولا تستخدم works.poster كرابط تشغيل.
+5) إذا كان رابط episodes.link صفحة فيلم من نطاق ahwaktv.net، يحاول السيرفر استخراج رابط iframe/video منها قبل عرضه داخل MovixZone. لا يمكن ضمان الاستخراج إذا كانت صفحة المصدر تمنع الوصول أو تبني المشغّل عبر JavaScript مشفّر.
+6) ملف database/my_list.sql لا يعاد استيراده تلقائياً إذا كان جدول works يحتوي بيانات. لذلك تحديث ملفات المشروع لا يغيّر الروابط القديمة في قاعدة بيانات موجودة. افحص رابط المشاهدة المحفوظ لكل فيلم في phpMyAdmin:
+
+SELECT w.id, w.title, w.poster, e.link AS episode_link, es.server_url
+FROM works w
+LEFT JOIN episodes e ON e.work_id = w.id
+LEFT JOIN episode_servers es ON es.work_id = w.id
+ORDER BY w.id, e.season_number, e.episode_number;
+
+لا تضع رابط البوستر داخل episodes.link. يجب أن يحتوي episodes.link على رابط مشغّل مسموح بتضمينه أو رابط فيديو مباشر تملك صلاحية عرضه. إذا كان مزوّد الفيديو يمنع iframe، لا يستطيع كود MovixZone تجاوز هذا المنع.

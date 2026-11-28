@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07060c">
+  <title>مسلسلات | MovixZone</title>
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body data-page="series">
+  <div id="mz-header"></div>
+  <main class="wrap">
+    <div class="page-head">
+      <h1 id="pageTitle">مسلسلات</h1>
+      <p id="pageSub"></p>
+    </div>
+    <nav class="cat-bar" id="catBar" aria-label="الأقسام" style="padding-top:14px"></nav>
+    <div class="catalog-search" id="catalogSearch">
+      <form id="catalogSearchForm" class="catalog-search-form">
+        <span class="catalog-search-icon" aria-hidden="true">⌕</span>
+        <input id="catalogSearchInput" type="search" placeholder="ابحث داخل هذا القسم…" autocomplete="off">
+        <button class="btn btn-sm" id="catalogSearchClear" type="button" hidden>مسح البحث</button>
+        <button class="btn btn-sm" type="submit">بحث</button>
+      </form>
+    </div>
+    <div class="toolbar">
+      <div class="seg" id="sorts" role="group" aria-label="ترتيب"></div>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="grid fade" id="grid"></div>
+    <div class="empty hidden" id="empty"><b>لا توجد أعمال في هذا القسم بعد</b>أضف أعمالاً جديدة من لوحة التحكم وستظهر هنا مباشرة.</div>
+    <nav class="pager hidden" id="pager" aria-label="صفحات النتائج">
+      <button class="btn btn-sm" id="firstBtn" type="button">الأولى</button>
+      <button class="btn btn-sm" id="prevBtn" type="button">السابق</button>
+      <span class="pager-pages" id="pageNumbers"></span>
+      <button class="btn btn-sm" id="nextBtn" type="button">التالي</button>
+      <button class="btn btn-sm" id="lastBtn" type="button">الأخيرة</button>
+    </nav>
+  </main>
+  <div id="mz-footer"></div>
+  <script src="/js/catalog.js"></script>
+  <script src="/js/site.js"></script>
+  <script src="/js/ad-protection.js"></script>
+  <script src="/js/browse.js"></script>
+</body>
+</html>

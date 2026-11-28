@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07060c">
+  <title>مشاهدة | MovixZone</title>
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body data-page="watch">
+  <div class="watch-bg" id="wbg"></div>
+  <div id="mz-header"></div>
+  <main class="wrap">
+    <nav class="crumbs" id="crumbs"></nav>
+    <div class="watch-grid">
+      <div class="watch-main">
+        <div class="stage" id="stage"><div class="stage-loading" id="loading"><div class="spinner"></div></div></div>
+        <div class="ad-protection-badge" id="adProtectionBadge" title="حماية صفحات MovixZone من النوافذ المنبثقة والإعلانات التي يضيفها الموقع">🛡 حماية MovixZone مفعلة</div>
+        <div class="stage-bar">
+          <div class="server-row">
+            <span class="servers-label">▶ السيرفرات</span>
+            <div class="servers" id="servers"></div>
+          </div>
+          <div class="tools">
+            <button class="btn btn-sm" id="cinemaBtn" type="button">🎬 وضع السينما</button>
+            <button class="btn btn-sm" id="fsBtn" type="button">⛶ ملء الشاشة</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="btn btn-sm" id="favBtn" type="button">♡ أضف لقائمتي</button><button class="btn btn-sm" id="reportBtn" type="button">⚠ إبلاغ عن رابط لا يعمل</button></div>
+        <div class="status" id="status" role="status">السيرفر ده ممكن يمنع التشغيل داخل المواقع. جرّب سيرفر تاني من الأزرار.</div>
+
+        <section class="info" id="info"></section>
+        <section class="block hidden" id="seasonsBlock"><h2>المواسم والحلقات</h2><div class="season-tabs" id="seasonTabs"></div><div class="eps" id="eps"></div></section>
+        <section class="block hidden" id="castBlock"><h2>الممثلون</h2><div class="cast" id="cast"></div></section>
+      </div>
+      <aside class="watch-side">
+        <div class="side-box"><h3 id="sideTitle">قد يعجبك</h3><div class="side-list" id="related"></div></div>
+      </aside>
+    </div>
+  </main>
+  <div id="mz-footer"></div>
+  <script src="/js/site.js"></script>
+  <script src="/js/ad-protection.js"></script>
+  <script>window.__WATCH__ = /*__WATCH_DATA__*/null;</script>
+  <script src="/js/watch.js"></script>
+</body>
+</html>

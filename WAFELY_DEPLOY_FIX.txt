@@ -1,0 +1,15 @@
+WAIFLY / PTERODACTYL DEPLOY FIX
+
+This build is designed to keep an existing MovixZone database and its data.
+
+IMPORTANT:
+1. Stop the server before replacing files.
+2. Upload this project and keep the existing database configured in the panel.
+3. Do NOT run DROP DATABASE, reset-db.js, or import a fresh SQL over the existing database.
+4. Start the server with `npm start`.
+5. On startup the app creates missing columns/tables only.
+6. If an old database has works.rating as DECIMAL/INT/etc., the startup migration changes ONLY that column to VARCHAR(30) so legacy values such as ** cannot crash MySQL strict mode. No works are deleted.
+7. Existing movies, series, episodes, posters, links, users, and other rows are preserved.
+8. If the host still reports an SQL statement containing `language=**`, it is running an older project/build. This build contains no executable `language=**` statement; its SQL uses `language=''`.
+
+Do not use reset-db.js on a production database unless you intentionally want to remove data.

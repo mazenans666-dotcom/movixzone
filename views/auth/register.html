@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06050b">
+  <title>إنشاء حساب | MovixZone</title>
+  <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body data-auth-page="register">
+  <div class="wall" aria-hidden="true"></div>
+  <div class="veil" aria-hidden="true"></div>
+
+  <main class="auth-shell">
+    <section class="hero-copy" aria-label="MovixZone">
+      <a class="brand" href="/auth/login" aria-label="MovixZone">
+        <span class="brand-icon">▶</span>
+        <span>Movix<span class="brand-accent">Zone</span></span>
+      </a>
+      <div class="kicker"><i></i><span>ابدأ تجربتك مع MovixZone</span></div>
+      <h2>اعمل حسابك<br><span>وخليك جاهز للمشاهدة</span></h2>
+      <p>حساب واحد يخليك تحتفظ بالمفضلة، وتكمل المشاهدة، وتستخدم كل مميزات MovixZone.</p>
+      <div class="feats">
+        <span>❤️ قائمتي</span>
+        <span>▶️ متابعة المشاهدة</span>
+        <span>🔐 جلسة آمنة</span>
+      </div>
+    </section>
+
+    <section class="auth-card">
+      <h1>إنشاء <span>حساب</span></h1>
+      <p class="subtitle">املأ البيانات دي وابدأ معانا في ثواني.</p>
+
+      <form id="registerForm" novalidate>
+        <div class="field">
+          <label for="username">اسم المستخدم</label>
+          <input id="username" name="username" type="text" minlength="3" maxlength="30" autocomplete="username" placeholder="مثلاً: Mazen" required>
+        </div>
+
+        <div class="field">
+          <label for="email">البريد الإلكتروني</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+        </div>
+
+        <div class="field has-eye">
+          <label for="password">كلمة المرور</label>
+          <input id="password" name="password" class="ltr" type="password" minlength="8" maxlength="200" autocomplete="new-password" placeholder="8 أحرف على الأقل" required>
+          <button class="eye" type="button" data-toggle-password="password" aria-label="إظهار كلمة المرور">◉</button>
+        </div>
+
+        <div class="field has-eye">
+          <label for="password2">تأكيد كلمة المرور</label>
+          <input id="password2" name="password2" class="ltr" type="password" minlength="8" maxlength="200" autocomplete="new-password" placeholder="اكتبها مرة تانية" required>
+          <button class="eye" type="button" data-toggle-password="password2" aria-label="إظهار كلمة المرور">◉</button>
+        </div>
+
+        <button class="primary-btn" type="submit" id="submitBtn"><span>إنشاء حساب</span><span>←</span></button>
+        <button class="guest-btn" type="button" id="guestBtn">الدخول كزائر مؤقتًا</button>
+        <p class="form-message" id="formMessage" role="alert" aria-live="polite"></p>
+      </form>
+
+      <div class="separator"><span>عندك حساب بالفعل؟</span></div>
+      <p class="switch-text"><a href="/auth/login">تسجيل الدخول</a></p>
+      <p class="auth-foot">MovixZone — مكانك للسينما والترفيه 🎥</p>
+    </section>
+  </main>
+  <script src="/js/auth.js" defer></script>
+</body>
+</html>

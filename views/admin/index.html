@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0913">
+  <title>Admin | MovixZone</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .panel { max-width: 640px; margin: 40px 0 20px; padding: 28px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+    .panel h2 { font-size: 22px; margin-bottom: 18px; }
+    .field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    label { font-size: 12px; font-weight: 600; color: #e8e3f5; }
+    input, select, textarea {
+      width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 11px;
+      background: var(--surface-2); color: var(--text); font: 13px 'DM Sans', 'Tajawal', sans-serif; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3px #a78bfa18; }
+    textarea { min-height: 90px; resize: vertical; }
+    .msg { margin: 14px 0 0; font-size: 12px; color: #c4b5fd; min-height: 18px; }
+    .msg.err { color: #fca5a5; }
+    .list { margin-bottom: 60px; }
+    .item { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .item .thumb { width: 38px; height: 56px; border-radius: 7px; background: linear-gradient(160deg, #4c2a8a, #12101c); object-fit: cover; flex-shrink: 0; }
+    .item .info { flex: 1; min-width: 0; }
+    .item .t { font-weight: 700; font-size: 14px; }
+    .item .m { color: var(--muted); font-size: 12px; }
+    .btn-danger { border-color: #f8717155; color: #fca5a5; }
+    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/">
+        <span class="brand-icon">M</span>
+        <span>Movix<span class="brand-accent">Zone</span></span>
+      </a>
+      <div class="nav-end"><a class="btn btn-sm btn-primary" href="/admin/manage">Manage all titles</a> <a class="btn btn-sm" href="/admin/reports">البلاغات والرسائل</a> <a class="btn btn-sm" href="/">← Back to site</a></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="panel hidden" id="denied">
+      <h2>Admins only</h2>
+      <p class="msg err" id="deniedMsg">Please sign in with an admin account.</p>
+      <a class="btn btn-primary" href="/auth/login">Sign in</a>
+    </div>
+
+    <div id="adminArea" class="hidden">
+      <section class="panel">
+        <h2>Add a new title</h2>
+        <form id="addForm">
+          <div class="field">
+            <label for="title">Title</label>
+            <input id="title" name="title" maxlength="200" required placeholder="Movie, anime or cartoon name">
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="type">Type</label>
+              <select id="type" name="type" required>
+                <option value="movie">Movie</option>
+                <option value="series">Series</option>
+                <option value="anime">Anime</option>
+                <option value="cartoon">Cartoon</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="lang">Language</label>
+              <select id="lang" name="lang" required>
+                <option value="ar">Arabic (عربي)</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="year">Year</label>
+              <input id="year" name="year" type="number" min="1900" max="2100" placeholder="2024">
+            </div>
+            <div class="field">
+              <label for="rating">Rating (0 to 10)</label>
+              <input id="rating" name="rating" type="number" min="0" max="10" step="0.1" placeholder="8.5">
+            </div>
+          </div>
+          <div class="field">
+            <label for="posterFile">Poster image (upload)</label>
+            <input id="posterFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+          </div>
+          <div class="field">
+            <label for="posterUrl">Or poster link</label>
+            <input id="posterUrl" name="poster_url" type="url" placeholder="https://...">
+          </div>
+          <div class="row">
+            <div class="field"><label for="titleEn">English title</label><input id="titleEn" maxlength="255"></div>
+            <div class="field"><label for="genres">Genres</label><input id="genres" maxlength="255"></div>
+          </div>
+          <div class="field"><label for="description">Description</label><textarea id="description" name="description" maxlength="5000"></textarea></div>
+          <div class="field"><label for="actors">Actors</label><input id="actors" maxlength="5000"></div>
+          <div class="row">
+            <div class="field"><label for="backdrop">Backdrop URL</label><input id="backdrop" type="url"></div>
+            <div class="field"><label for="trailer">Trailer URL</label><input id="trailer" type="url"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="serverName">Server name (optional)</label><input id="serverName" maxlength="100" placeholder="Server 1"></div>
+            <div class="field"><label for="serverUrl">Watch link (embed / MP4) — optional</label><input id="serverUrl" type="url" placeholder="https://..."></div>
+          </div>
+          <label style="display:flex;gap:8px;align-items:center;margin:8px 0 16px"><input id="comingSoon" type="checkbox"> قريباً / Coming Soon</label>
+          <button class="btn btn-primary" type="submit">Add title</button>
+          <p class="msg" id="msg" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="list">
+        <div class="section-head"><h2 id="listTitle">Latest titles</h2><a class="btn btn-sm" href="/admin/manage">Manage all titles →</a></div>
+        <div id="list"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    var msg = document.getElementById("msg");
+    function show(text, isErr) { msg.textContent = text; msg.className = "msg" + (isErr ? " err" : ""); }
+
+    function loadList() {
+      fetch("/api/titles?limit=60&page=1&sort=new").then(function (r) { return r.json(); }).then(function (data) {
+        var rows = data.rows || [];
+        var box = document.getElementById("list");
+        box.textContent = "";
+        document.getElementById("listTitle").textContent = "Latest titles (" + rows.length + " of " + (data.total || 0) + ")";
+        if (!rows.length) { box.textContent = "No titles yet."; return; }
+        rows.forEach(function (t) {
+          var item = document.createElement("div"); item.className = "item";
+          var thumb = document.createElement(t.poster_url ? "img" : "div"); thumb.className = "thumb";
+          if (t.poster_url) thumb.src = /^https?:\/\//i.test(t.poster_url) ? "/img?u=" + encodeURIComponent(t.poster_url) + "&w=120" : t.poster_url;
+          var info = document.createElement("div"); info.className = "info";
+          var name = document.createElement("div"); name.className = "t"; name.textContent = t.title;
+          if (/[\u0600-\u06FF]/.test(t.title)) name.lang = "ar";
+          var meta = document.createElement("div"); meta.className = "m";
+          meta.textContent = t.type + " · " + (t.lang === "ar" ? "Arabic" : "English") + " · " + (t.year || "") + " · " + (Number(t.rating) > 0 ? "★ " + Number(t.rating).toFixed(1) : "بدون تقييم");
+          info.append(name, meta);
+          var del = document.createElement("button"); del.className = "btn btn-sm btn-danger"; del.textContent = "Delete";
+          del.addEventListener("click", function () {
+            if (!confirm("Delete \"" + t.title + "\"?")) return;
+            fetch("/api/admin/titles/" + t.id, { method: "DELETE" }).then(loadList);
+          });
+          item.append(thumb, info, del); box.append(item);
+        });
+      }).catch(function () {
+        document.getElementById("list").textContent = "Could not load titles.";
+      });
+    }
+
+    document.getElementById("addForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      show("Saving...", false);
+      try {
+        var posterUrl = document.getElementById("posterUrl").value.trim();
+        var file = document.getElementById("posterFile").files[0];
+        if (file) {
+          var up = await fetch("/api/admin/upload", { method: "POST", headers: { "Content-Type": file.type }, body: file });
+          var upData = await up.json();
+          if (!up.ok) { show(upData.error || "Upload failed.", true); return; }
+          posterUrl = upData.url;
+        }
+        var body = {
+          title: document.getElementById("title").value,
+          type: document.getElementById("type").value,
+          lang: document.getElementById("lang").value,
+          year: document.getElementById("year").value,
+          rating: document.getElementById("rating").value,
+          poster_url: posterUrl,
+          description: document.getElementById("description").value,
+          title_en: document.getElementById("titleEn").value,
+          genres: document.getElementById("genres").value,
+          actors: document.getElementById("actors").value,
+          backdrop: document.getElementById("backdrop").value,
+          trailer_url: document.getElementById("trailer").value,
+          coming_soon: document.getElementById("comingSoon").checked,
+          servers: document.getElementById("serverUrl").value.trim() ? [{
+            server_name: document.getElementById("serverName").value.trim() || "Server 1",
+            server_url: document.getElementById("serverUrl").value.trim(),
+            season_number: 1,
+            episode_number: 1
+          }] : []
+        };
+        var res = await fetch("/api/admin/titles", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        var data = await res.json();
+        if (!res.ok) { show(data.error || "Could not save.", true); return; }
+        show("Added successfully.", false);
+        e.target.reset();
+        loadList();
+      } catch (err) {
+        show("Cannot reach the server.", true);
+      }
+    });
+
+    fetch("/api/me").then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
+      if (me && me.role === "admin") {
+        document.getElementById("adminArea").classList.remove("hidden");
+        loadList();
+      } else {
+        document.getElementById("denied").classList.remove("hidden");
+        if (me) document.getElementById("deniedMsg").textContent = "This account is not an admin.";
+      }
+    }).catch(function () {
+      document.getElementById("denied").classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>

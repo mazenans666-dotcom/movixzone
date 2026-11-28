@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07060c">
+  <title>__TITLE__ | MovixZone</title>
+  <meta name="description" content="__DESC__">
+  <meta property="og:site_name" content="MovixZone">
+  <meta property="og:title" content="__TITLE__ | MovixZone">
+  <meta property="og:description" content="__DESC__">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="__CANONICAL__">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body data-page="info" data-info="__SLUG__">
+  <div id="mz-header"></div>
+  <main class="wrap">
+    <div class="page-head info-head">
+      <div class="info-kicker">__KICKER__</div>
+      <h1>__TITLE__</h1>
+      <p>__DESC__</p>
+    </div>
+    <div class="info-layout">
+      <aside class="info-nav" aria-label="صفحات المعلومات">
+        <b>معلومات MovixZone</b>
+        __NAV__
+        <div class="info-note">
+          <span aria-hidden="true">💡</span>
+          <p>لو عندك سؤال مش موجود هنا، ابعتلنا من صفحة التواصل وهنرد عليك في أقرب وقت.</p>
+        </div>
+      </aside>
+      <article class="info-card prose">
+        __BODY__
+        <div class="info-updated">آخر تحديث: __UPDATED__</div>
+      </article>
+    </div>
+  </main>
+  <div id="mz-footer"></div>
+  <script src="/js/site.js"></script>
+  <script src="/js/ad-protection.js"></script>
+  <script>
+    MZ.init("info");
+    (function () {
+      var form = document.getElementById("contactForm");
+      if (!form) return;
+      var msg = document.getElementById("contactMsg");
+      var btn = document.getElementById("contactSubmit");
+      function show(text, ok) {
+        msg.textContent = text;
+        msg.className = "form-message " + (ok ? "ok" : "err");
+      }
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var data = {
+          name: form.elements.name.value.trim(),
+          email: form.elements.email.value.trim(),
+          subject: form.elements.subject.value.trim(),
+          message: form.elements.message.value.trim()
+        };
+        if (!data.name || !data.email || !data.subject || !data.message) {
+          show("كمّل كل الحقول الأول من فضلك.", false);
+          return;
+        }
+        btn.disabled = true;
+        show("جاري إرسال الرسالة…", true);
+        fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, data: d }; });
+        }).then(function (x) {
+          if (!x.ok) { show(x.data.error || "تعذّر إرسال الرسالة. جرّب تاني.", false); btn.disabled = false; return; }
+          form.reset();
+          show("وصلتنا رسالتك، شكرًا ليك! هنراجعها ونتواصل معاك لو محتاجين.", true);
+          MZ.toast("تم إرسال رسالتك بنجاح", "ok");
+          btn.disabled = false;
+        }).catch(function () {
+          show("تعذّر الاتصال بالسيرفر. تأكد من الإنترنت وجرّب تاني.", false);
+          btn.disabled = false;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

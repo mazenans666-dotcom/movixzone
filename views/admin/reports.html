@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0913">
+  <meta name="robots" content="noindex, nofollow">
+  <title>البلاغات والرسائل | MovixZone</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .wrapm { max-width: 1120px; margin: 0 auto; padding: 24px 18px 90px; }
+    h1 { font-size: 26px; margin: 8px 0 6px; }
+    .sub { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab { padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-weight: 700; font-size: 13px; cursor: pointer; }
+    .tab.on { background: linear-gradient(135deg, #a78bfa, #e879f9); color: #181023; border-color: transparent; }
+    .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); margin-bottom: 16px; }
+    .bar select { padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--text); font: 13px 'Tajawal','DM Sans',sans-serif; }
+    .bar .count { color: var(--muted); font-size: 12.5px; margin-inline-start: auto; }
+    .list { display: flex; flex-direction: column; gap: 12px; }
+    .item { border: 1px solid var(--border); border-radius: 15px; background: var(--surface); padding: 16px 18px; }
+    .item-head { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+    .item-head h3 { font-size: 15px; margin: 0; flex: 1; min-width: 180px; }
+    .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; border: 1px solid var(--border); color: var(--muted); }
+    .badge.new { color: #fbbf24; border-color: #fbbf2455; background: #fbbf2414; }
+    .badge.reviewing, .badge.read { color: #a78bfa; border-color: #a78bfa55; background: #a78bfa14; }
+    .badge.fixed, .badge.replied { color: #34d399; border-color: #34d39955; background: #34d39914; }
+    .badge.ignored, .badge.archived { color: #94a3b8; }
+    .meta { display: flex; gap: 8px 16px; flex-wrap: wrap; color: var(--muted); font-size: 12px; margin-top: 6px; }
+    .message { margin: 10px 0 0; color: #d6d0e8; font-size: 13.5px; line-height: 1.8; white-space: pre-wrap; }
+    .url { display: block; margin-top: 7px; color: #c4b5fd; font-size: 12px; direction: ltr; text-align: left; overflow-wrap: anywhere; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+    .actions .btn { min-height: 32px; padding: 0 11px; font-size: 11.5px; }
+    .empty { padding: 50px 20px; text-align: center; color: var(--muted); border: 1px dashed var(--border); border-radius: 15px; }
+    .panel { max-width: 520px; margin: 60px auto; padding: 28px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); text-align: center; }
+    .hidden { display: none !important; }
+    .msg { font-size: 13px; color: #c4b5fd; min-height: 18px; }
+    .msg.err { color: #fca5a5; }
+    @media (max-width: 640px) {
+      .wrapm { padding: 18px 12px 80px; }
+      .item { padding: 14px; }
+      .bar .count { flex-basis: 100%; margin-inline-start: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/"><span class="brand-icon">M</span><span>Movix<span class="brand-accent">Zone</span></span></a>
+      <div class="nav-end">
+        <a class="btn btn-sm" href="/admin">لوحة الإضافة</a>
+        <a class="btn btn-sm" href="/admin/manage">إدارة الأعمال</a>
+        <a class="btn btn-sm" href="/">← الموقع</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrapm">
+    <div class="panel hidden" id="denied">
+      <h2>للأدمن فقط</h2>
+      <p class="msg err">سجّل الدخول بحساب أدمن عشان تشوف البلاغات والرسائل.</p>
+      <a class="btn btn-primary" href="/auth/login?next=/admin/reports">تسجيل الدخول</a>
+    </div>
+
+    <div id="area" class="hidden">
+      <h1>البلاغات والرسائل</h1>
+      <p class="sub">راجع بلاغات الروابط ورسائل التواصل، وحدّث حالة كل عنصر.</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-tab="reports" type="button">⚠ بلاغات الروابط</button>
+        <button class="tab" data-tab="messages" type="button">✉ رسائل التواصل</button>
+      </div>
+
+      <div class="bar">
+        <select id="status">
+          <option value="">كل الحالات</option>
+          <option value="new">جديد</option>
+          <option value="reviewing">قيد المراجعة</option>
+          <option value="fixed">تم الإصلاح</option>
+          <option value="ignored">تم التجاهل</option>
+        </select>
+        <button class="btn btn-sm" id="refresh" type="button">تحديث</button>
+        <span class="count" id="count"></span>
+      </div>
+
+      <div class="list" id="list"></div>
+      <div class="empty hidden" id="empty">مفيش عناصر في القسم ده.</div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var state = { tab: "reports", status: "", reports: [], messages: [] };
+      var list = document.getElementById("list");
+      var empty = document.getElementById("empty");
+      var count = document.getElementById("count");
+      var statusEl = document.getElementById("status");
+      var msg = document.getElementById("msg");
+
+      function el(tag, attrs, kids) {
+        var n = document.createElement(tag);
+        if (attrs) Object.keys(attrs).forEach(function (k) {
+          var v = attrs[k];
+          if (v == null || v === false) return;
+          if (k === "class") n.className = v;
+          else if (k === "text") n.textContent = v;
+          else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), v);
+          else n.setAttribute(k, v);
+        });
+        (kids || []).forEach(function (c) { if (c) n.append(c); });
+        return n;
+      }
+      function date(v) {
+        try { return new Date(v).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }); }
+        catch (e) { return String(v || ""); }
+      }
+      function statusLabel(s) {
+        return { new: "جديد", reviewing: "قيد المراجعة", fixed: "تم الإصلاح", ignored: "تم التجاهل", read: "مقروءة", replied: "تم الرد", archived: "مؤرشفة" }[s] || s;
+      }
+      function badge(status) {
+        return el("span", { class: "badge " + status, text: statusLabel(status) });
+      }
+      function request(url, opts) {
+        return fetch(url, opts || {}).then(function (r) {
+          if (r.status === 401 || r.status === 403) throw new Error("auth");
+          return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, data: d }; });
+        });
+      }
+      function load() {
+        msg.textContent = "";
+        list.textContent = "";
+        list.append(el("div", { class: "empty", text: "جاري التحميل…" }));
+        Promise.all([
+          request("/api/admin/reports"),
+          request("/api/admin/contact")
+        ]).then(function (a) {
+          state.reports = (a[0].data.rows || []);
+          state.messages = (a[1].data.rows || []);
+          document.getElementById("area").classList.remove("hidden");
+          draw();
+        }).catch(function (err) {
+          if (err.message === "auth") { document.getElementById("denied").classList.remove("hidden"); return; }
+          msg.className = "msg err";
+          msg.textContent = "تعذّر تحميل البيانات. جرّب تحديث الصفحة.";
+        });
+      }
+      function draw() {
+        list.textContent = "";
+        var rows = state.tab === "reports" ? state.reports : state.messages;
+        if (state.status) rows = rows.filter(function (r) { return r.status === state.status; });
+        count.textContent = "الإجمالي: " + rows.length;
+        empty.classList.toggle("hidden", rows.length > 0);
+        if (!rows.length) return;
+        rows.forEach(function (r) {
+          if (state.tab === "reports") list.append(reportCard(r));
+          else list.append(messageCard(r));
+        });
+      }
+      function reportCard(r) {
+        var actions = el("div", { class: "actions" });
+        [["reviewing", "قيد المراجعة"], ["fixed", "تم الإصلاح"], ["ignored", "تجاهل"]].forEach(function (x) {
+          if (r.status === x[0]) return;
+          actions.append(el("button", {
+            class: "btn btn-sm", type: "button", text: x[1],
+            onclick: function () { setStatus("reports", r.id, x[0]); }
+          }));
+        });
+        return el("div", { class: "item" }, [
+          el("div", { class: "item-head" }, [
+            el("h3", { text: r.title || ("عمل #" + r.work_id) }),
+            badge(r.status)
+          ]),
+          el("div", { class: "meta" }, [
+            el("span", { text: "👤 " + (r.username || "مستخدم") }),
+            el("span", { text: "🖥 " + (r.server_name || "سيرفر غير معروف") }),
+            el("span", { text: "🕒 " + date(r.created_at) })
+          ]),
+          r.message ? el("p", { class: "message", text: r.message }) : null,
+          r.server_url ? el("a", { class: "url", href: r.server_url, target: "_blank", rel: "noopener noreferrer", text: r.server_url }) : null,
+          el("div", { class: "meta" }, [
+            el("a", { href: "/watch/" + r.work_id, target: "_blank", rel: "noopener", text: "فتح صفحة العمل ←", style: "color:#c4b5fd" })
+          ]),
+          actions
+        ]);
+      }
+      function messageCard(r) {
+        var actions = el("div", { class: "actions" });
+        [["read", "مقروءة"], ["replied", "تم الرد"], ["archived", "أرشفة"]].forEach(function (x) {
+          if (r.status === x[0]) return;
+          actions.append(el("button", {
+            class: "btn btn-sm", type: "button", text: x[1],
+            onclick: function () { setStatus("messages", r.id, x[0]); }
+          }));
+        });
+        return el("div", { class: "item" }, [
+          el("div", { class: "item-head" }, [
+            el("h3", { text: r.subject || "(بدون موضوع)" }),
+            badge(r.status)
+          ]),
+          el("div", { class: "meta" }, [
+            el("span", { text: "👤 " + r.name }),
+            el("a", { href: "mailto:" + r.email, text: "✉ " + r.email, style: "color:#c4b5fd" }),
+            el("span", { text: "🕒 " + date(r.created_at) })
+          ]),
+          el("p", { class: "message", text: r.message }),
+          actions
+        ]);
+      }
+      function setStatus(kind, id, status) {
+        var url = kind === "reports" ? "/api/admin/reports/" + id : "/api/admin/contact/" + id;
+        request(url, {
+          method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: status })
+        }).then(function (x) {
+          if (!x.ok) { msg.className = "msg err"; msg.textContent = x.data.error || "تعذّر تحديث الحالة."; return; }
+          var arr = kind === "reports" ? state.reports : state.messages;
+          var row = arr.filter(function (n) { return n.id === id; })[0];
+          if (row) row.status = status;
+          msg.className = "msg";
+          msg.textContent = "تم تحديث الحالة بنجاح.";
+          draw();
+        }).catch(function () { msg.className = "msg err"; msg.textContent = "تعذّر الاتصال بالسيرفر."; });
+      }
+      document.querySelectorAll(".tab").forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.tab = b.dataset.tab;
+          state.status = "";
+          statusEl.value = "";
+          document.querySelectorAll(".tab").forEach(function (x) { x.classList.toggle("on", x === b); });
+          if (state.tab === "messages") {
+            statusEl.innerHTML = '<option value="">كل الحالات</option><option value="new">جديدة</option><option value="read">مقروءة</option><option value="replied">تم الرد</option><option value="archived">مؤرشفة</option>';
+          } else {
+            statusEl.innerHTML = '<option value="">كل الحالات</option><option value="new">جديد</option><option value="reviewing">قيد المراجعة</option><option value="fixed">تم الإصلاح</option><option value="ignored">تم التجاهل</option>';
+          }
+          draw();
+        });
+      });
+      statusEl.addEventListener("change", function () { state.status = statusEl.value; draw(); });
+      document.getElementById("refresh").addEventListener("click", load);
+      load();
+    })();
+  </script>
+</body>
+</html>

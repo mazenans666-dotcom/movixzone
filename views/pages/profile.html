@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07060c">
+  <meta name="robots" content="noindex, nofollow">
+  <title>الملف الشخصي | MovixZone</title>
+  <link rel="stylesheet" href="/css/site.css">
+  <style>
+    .profile-head{display:flex;gap:18px;align-items:center;padding:26px;border:1px solid var(--line-2);border-radius:20px;background:var(--surface);margin-bottom:24px}
+    .profile-head>div:last-child{min-width:0;flex:1}
+    #username,#email{overflow-wrap:anywhere}
+    .avatar{width:68px;height:68px;margin:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#8b5cf6,#ec4899);font-size:28px;font-weight:800;flex:none}
+    .stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted)} .stats b{color:var(--text)}
+    .block{margin-top:28px}.block h2{margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}
+    .msg{padding:20px;border:1px solid var(--line-2);border-radius:16px;background:var(--surface)}
+    @media(max-width:640px){
+      .profile-head{padding:18px;gap:12px;align-items:center;flex-wrap:wrap;flex-direction:column;text-align:center}
+      .profile-head>div:last-child{width:100%}
+      .avatar{width:54px;height:54px;font-size:22px}
+      .profile-head h1{font-size:19px;line-height:1.3}
+      .profile-head p{font-size:12.5px}
+      .stats{gap:12px;font-size:13px;justify-content:center}
+      .grid{grid-template-columns:repeat(2,1fr);gap:16px 10px}
+      .profile-actions{width:100%;justify-content:center}
+    }
+  </style>
+</head>
+<body data-page="profile">
+  <div id="mz-header"></div>
+  <main class="wrap">
+    <div id="loading" class="msg">جاري تحميل الحساب…</div>
+    <section id="profile" class="hidden">
+      <div class="profile-head">
+        <div class="avatar" id="avatar">?</div>
+        <div>
+          <h1 id="username"></h1>
+          <p id="email" style="color:var(--muted);margin:2px 0 8px"></p>
+          <div class="stats"><span>قائمتي: <b id="favCount">0</b></span><span>كمّل المشاهدة: <b id="watchCount">0</b></span></div>
+          <div class="profile-actions">
+            <a class="btn btn-sm" href="#settings">⚙ تعديل الحساب</a>
+            <button class="btn btn-sm" id="logoutBtn" type="button">تسجيل الخروج</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="block" id="settings">
+        <h2>إعدادات الحساب</h2>
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h3>بياناتك العامة</h3>
+            <p>غيّر اسم المستخدم أو أضف صورة شخصية تظهر بجانب اسمك.</p>
+            <form id="profileForm">
+              <div class="field">
+                <label for="usernameInput">اسم المستخدم</label>
+                <input id="usernameInput" type="text" minlength="3" maxlength="30" autocomplete="username" required>
+              </div>
+              <div class="field">
+                <label for="avatarInput">رابط الصورة الشخصية (اختياري)</label>
+                <input id="avatarInput" type="url" dir="ltr" placeholder="https://example.com/avatar.jpg" maxlength="500">
+              </div>
+              <p class="form-message" id="profileMsg" aria-live="polite"></p>
+              <button class="btn btn-primary" type="submit">حفظ التغييرات</button>
+            </form>
+          </div>
+          <div class="settings-card">
+            <h3>كلمة المرور</h3>
+            <p>هنعمل تسجيل خروج لباقي الأجهزة بعد تغيير كلمة المرور.</p>
+            <form id="passwordForm">
+              <div class="field">
+                <label for="currentPassword">كلمة المرور الحالية</label>
+                <input id="currentPassword" type="password" autocomplete="current-password" required>
+              </div>
+              <div class="field">
+                <label for="newPassword">كلمة المرور الجديدة</label>
+                <input id="newPassword" type="password" minlength="8" maxlength="200" autocomplete="new-password" required>
+              </div>
+              <div class="field">
+                <label for="confirmPassword">تأكيد كلمة المرور الجديدة</label>
+                <input id="confirmPassword" type="password" minlength="8" maxlength="200" autocomplete="new-password" required>
+              </div>
+              <p class="form-message" id="passwordMsg" aria-live="polite"></p>
+              <button class="btn btn-primary" type="submit">تغيير كلمة المرور</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="favorites">
+        <h2>قائمتي</h2>
+        <div class="grid" id="favGrid"></div>
+        <div id="favEmpty" class="msg hidden">لم تضف أي أعمال إلى قائمتك بعد. <a href="/" style="color:#c4b5fd">اكتشف أعمالًا جديدة ←</a></div>
+      </section>
+
+      <section class="block">
+        <h2>كمّل المشاهدة</h2>
+        <div class="grid" id="watchGrid"></div>
+        <div id="watchEmpty" class="msg hidden">لا توجد أعمال قيد المشاهدة. <a href="/" style="color:#c4b5fd">ابدأ المشاهدة ←</a></div>
+      </section>
+    </section>
+  </main>
+  <div id="mz-footer"></div>
+  <script src="/js/site.js"></script>
+  <script src="/js/ad-protection.js"></script>
+  <script>
+    MZ.init("profile");
+    (function () {
+      var state = { user: null };
+      var avatarEl = document.getElementById("avatar");
+
+      function setAvatar(user) {
+        avatarEl.textContent = "";
+        avatarEl.style.backgroundImage = "";
+        if (user.avatar_url) {
+          var img = MZ.el("img", { src: user.avatar_url, alt: user.username || "الصورة الشخصية", loading: "eager" });
+          img.addEventListener("error", function () {
+            img.remove();
+            avatarEl.textContent = (user.username || "?").charAt(0).toUpperCase();
+          });
+          avatarEl.append(img);
+        } else {
+          avatarEl.textContent = (user.username || "?").charAt(0).toUpperCase();
+        }
+      }
+
+      function fillProfile(user) {
+        state.user = user;
+        document.getElementById("username").textContent = user.username;
+        var emailEl = document.getElementById("email");
+        var email = user.email || "";
+        emailEl.textContent = email;
+        // The admin account uses its email as the username; showing the same
+        // string twice looks like a bug, so hide the duplicate line.
+        emailEl.style.display = !email || email.toLowerCase() === String(user.username || "").toLowerCase() ? "none" : "";
+        document.getElementById("usernameInput").value = user.username || "";
+        document.getElementById("avatarInput").value = user.avatar_url || "";
+        setAvatar(user);
+      }
+
+      function card(r, progress) {
+        return MZ.card({
+          id: r.id, db: true, title: r.title, type: r.type, lang: r.lang || "ar", year: r.year || "",
+          rating: Number(r.rating) || 0, poster: r.poster_url || "",
+          href: "/watch/" + r.id + (progress && r.season_number ? "?s=" + r.season_number + "&e=" + r.episode_number : "")
+        });
+      }
+
+      Promise.all([
+        fetch("/api/profile", { credentials: "same-origin" }),
+        fetch("/api/favorites", { credentials: "same-origin" }),
+        fetch("/api/continue-watching", { credentials: "same-origin" })
+      ]).then(function (rs) {
+        return Promise.all(rs.map(function (r) { if (!r.ok) throw new Error("auth"); return r.json(); }));
+      }).then(function (a) {
+        var p = a[0], fav = a[1].rows || [], cw = a[2].rows || [];
+        document.getElementById("loading").classList.add("hidden");
+        document.getElementById("profile").classList.remove("hidden");
+        fillProfile(p.user);
+        document.getElementById("favCount").textContent = p.stats.favorites;
+        document.getElementById("watchCount").textContent = p.stats.continueWatching;
+        fav.forEach(function (r) { document.getElementById("favGrid").append(card(r)); });
+        cw.forEach(function (r) { document.getElementById("watchGrid").append(card(r, true)); });
+        document.getElementById("favEmpty").classList.toggle("hidden", fav.length > 0);
+        document.getElementById("watchEmpty").classList.toggle("hidden", cw.length > 0);
+      }).catch(function () { location.href = "/auth/login?next=" + encodeURIComponent("/profile"); });
+
+      document.getElementById("profileForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var msg = document.getElementById("profileMsg");
+        var username = document.getElementById("usernameInput").value.trim();
+        var avatar = document.getElementById("avatarInput").value.trim();
+        msg.className = "form-message";
+        msg.textContent = "";
+        fetch("/api/profile", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: username, avatar_url: avatar })
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, data: d }; });
+        }).then(function (x) {
+          if (!x.ok) { msg.className = "form-message err"; msg.textContent = x.data.error || "تعذّر حفظ البيانات."; return; }
+          fillProfile(x.data.user);
+          msg.className = "form-message ok";
+          msg.textContent = "تم حفظ بياناتك بنجاح.";
+          MZ.toast("تم تحديث بيانات الحساب", "ok");
+        }).catch(function () {
+          msg.className = "form-message err";
+          msg.textContent = "تعذّر الاتصال بالسيرفر. جرّب تاني.";
+        });
+      });
+
+      document.getElementById("passwordForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var msg = document.getElementById("passwordMsg");
+        var current = document.getElementById("currentPassword").value;
+        var next = document.getElementById("newPassword").value;
+        var confirm = document.getElementById("confirmPassword").value;
+        msg.className = "form-message";
+        msg.textContent = "";
+        if (next !== confirm) { msg.className = "form-message err"; msg.textContent = "كلمتا المرور الجديدتان غير متطابقتين."; return; }
+        fetch("/api/change-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ current_password: current, new_password: next })
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, data: d }; });
+        }).then(function (x) {
+          if (!x.ok) { msg.className = "form-message err"; msg.textContent = x.data.error || "تعذّر تغيير كلمة المرور."; return; }
+          document.getElementById("passwordForm").reset();
+          msg.className = "form-message ok";
+          msg.textContent = "تم تغيير كلمة المرور وتسجيل الخروج من الأجهزة التانية.";
+          MZ.toast("تم تغيير كلمة المرور بنجاح", "ok");
+        }).catch(function () {
+          msg.className = "form-message err";
+          msg.textContent = "تعذّر الاتصال بالسيرفر. جرّب تاني.";
+        });
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", function () {
+        fetch("/api/logout", { method: "POST" }).finally(function () {
+          document.cookie = "guest=; Path=/; Max-Age=0";
+          location.href = "/auth/login";
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

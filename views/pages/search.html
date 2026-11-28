@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07060c">
+  <title>البحث | MovixZone</title>
+  <link rel="stylesheet" href="/css/site.css">
+  <style>
+    .big-search { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 22px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line-2); transition: border-color .2s, box-shadow .2s; }
+    .big-search:focus-within { border-color: rgba(139, 92, 246, .8); box-shadow: 0 0 0 5px rgba(139, 92, 246, .16); }
+    .big-search svg { width: 22px; height: 22px; color: var(--muted); flex: none; }
+    .big-search input { flex: 1; background: none; border: 0; outline: 0; color: var(--text); font: 600 18px 'Tajawal', sans-serif; min-width: 0; }
+  </style>
+</head>
+<body data-page="search">
+  <div id="mz-header"></div>
+  <main class="wrap">
+    <div class="page-head"><h1>البحث</h1><p id="sub">ابحث في كل الأفلام والمسلسلات والأنمي</p></div>
+    <label class="big-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="اكتب اسم العمل…" autocomplete="off" autofocus></label>
+    <div class="toolbar">
+      <div class="seg" id="types" role="group" aria-label="النوع"></div>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="grid fade" id="grid"></div>
+    <div class="empty hidden" id="empty"><b>لم يتم العثور على نتائج</b>جرّب كلمة أخرى أو غيّر الفلتر.</div>
+    <div class="pager hidden" id="pager"><button class="btn btn-sm" id="prev">السابق</button><span id="pageNo"></span><button class="btn btn-sm" id="next">التالي</button></div>
+  </main>
+  <div id="mz-footer"></div>
+  <script src="/js/catalog.js"></script>
+  <script src="/js/site.js"></script>
+  <script src="/js/ad-protection.js"></script>
+  <script src="/js/search.js"></script>
+</body>
+</html>

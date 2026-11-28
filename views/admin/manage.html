@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0913">
+  <title>إدارة الأفلام | MovixZone</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .wrapm { max-width: 1280px; margin: 0 auto; padding: 24px 18px 90px; }
+    h1 { font-size: 24px; margin: 8px 0 16px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); position: sticky; top: 0; z-index: 20; }
+    .bar input[type=search], .bar select { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--text); font: 13px 'Tajawal','DM Sans',sans-serif; outline: none; }
+    .bar input[type=search] { flex: 1; min-width: 180px; }
+    .chk { display: flex; gap: 6px; align-items: center; font-size: 13px; cursor: pointer; }
+    .count { color: var(--muted); font-size: 12px; margin: 12px 2px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+    .card { position: relative; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); overflow: hidden; display: flex; flex-direction: column; }
+    .card.sel { outline: 2px solid #f87171; }
+    .card.bad { border-color: #f59e0b88; }
+    .card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; background: linear-gradient(160deg, #4c2a8a, #12101c); display: block; }
+    .card .pick { position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; accent-color: #f87171; z-index: 2; cursor: pointer; }
+    .card .warn { position: absolute; top: 8px; left: 8px; background: #f59e0b; color: #1b1203; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; z-index: 2; }
+    .card .body { padding: 9px 10px 10px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+    .card .t { font-weight: 700; font-size: 13px; line-height: 1.35; }
+    .card .m { color: var(--muted); font-size: 11px; }
+    .card .acts { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; }
+    .card .acts .btn { flex: 1; justify-content: center; padding: 6px 4px; font-size: 12px; }
+    .btn-danger { border-color: #f8717155; color: #fca5a5; }
+    .pager { display: flex; justify-content: center; gap: 10px; margin-top: 22px; align-items: center; font-size: 13px; }
+    .bulk { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); display: none; gap: 12px; align-items: center; padding: 12px 18px; border-radius: 14px; background: #1c1327; border: 1px solid #f8717166; box-shadow: 0 10px 40px #000a; z-index: 40; }
+    .bulk.on { display: flex; }
+    dialog { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); padding: 22px; width: min(460px, 92vw); }
+    dialog::backdrop { background: #000a; }
+    dialog h2 { font-size: 18px; margin-bottom: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 12px; font-weight: 600; }
+    .field input, .field select { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--text); font: 13px 'Tajawal','DM Sans',sans-serif; outline: none; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .prev { width: 90px; aspect-ratio: 2/3; object-fit: cover; border-radius: 8px; background: #20182e; }
+    .msg { font-size: 12px; min-height: 16px; color: #c4b5fd; margin: 4px 0 10px; }
+    .msg.err { color: #fca5a5; }
+    .row-end { display: flex; gap: 8px; justify-content: flex-start; }
+    .hidden { display: none !important; }
+    .panel { max-width: 520px; margin: 60px auto; padding: 28px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); text-align: center; }
+    #dlg { width: min(560px, 94vw); max-height: 92vh; overflow: auto; }
+    #linksDlg { width: min(900px, 96vw); max-height: 92vh; overflow: auto; }
+    .link-row { display: grid; grid-template-columns: 54px 62px 62px minmax(90px, 1fr) minmax(170px, 1.6fr) 34px; gap: 6px; align-items: center; }
+    .link-row .kind { font-size: 11px; color: var(--muted); }
+    .link-row input, .link-row select {
+      width: 100%; min-width: 0; padding: 7px 8px; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--surface-2); color: var(--text); font: 12px 'Tajawal', 'DM Sans', sans-serif; outline: none;
+    }
+    .link-row .x { padding: 6px; border: 1px solid #f8717155; border-radius: 8px; background: transparent; color: #fca5a5; cursor: pointer; }
+    @media (max-width: 760px) {
+      .link-row { grid-template-columns: 1fr 1fr 1fr; }
+      .link-row .url { grid-column: 1 / -1; }
+      .link-row .x { grid-column: 3; grid-row: 1; justify-self: end; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/"><span class="brand-icon">M</span><span>Movix<span class="brand-accent">Zone</span></span></a>
+      <div class="nav-end"><a class="btn btn-sm" href="/admin">لوحة الإضافة</a> <a class="btn btn-sm" href="/admin/reports">البلاغات والرسائل</a> <a class="btn btn-sm" href="/">← الموقع</a></div>
+    </div>
+  </header>
+
+  <div class="panel hidden" id="denied">
+    <h2>للأدمن فقط</h2>
+    <p class="msg err" id="deniedMsg">سجّل الدخول بحساب أدمن.</p>
+    <a class="btn btn-primary" href="/auth/login">تسجيل الدخول</a>
+  </div>
+
+  <main class="wrapm hidden" id="area">
+    <h1>إدارة كل الأفلام والمسلسلات</h1>
+    <div class="bar">
+      <input type="search" id="q" placeholder="ابحث بالاسم…">
+      <select id="type">
+        <option value="">كل الأنواع</option>
+        <option value="movie">أفلام</option>
+        <option value="series">مسلسلات</option>
+        <option value="anime">أنمي</option>
+        <option value="cartoon">كرتون</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="noPoster"> من غير صورة بس</label><label class="chk"><input type="checkbox" id="comingSoon"> قريباً فقط</label>
+      <label class="chk"><input type="checkbox" id="selAll"> تحديد الصفحة كلها</label>
+      <button class="btn btn-sm" id="enrichBtn" type="button" title="يجيب التقييم والممثلين والصور عالية الجودة من TMDB">✨ تحديث الصور والتريلرات من TMDB</button>
+    </div>
+    <div class="msg" id="enrichMsg" style="margin-top:10px"></div>
+    <div class="bar hidden" id="keyBox" style="position:static;margin-top:10px;flex-direction:column;align-items:stretch">
+      <b>عشان تظهر التقييمات وصور الممثلين لأفلامك (مجاني):</b>
+      <div class="count" style="margin:0;line-height:1.9">
+        1) ادخل <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener" style="color:#c4b5fd">themoviedb.org</a> واعمل حساب مجاني.<br>
+        2) من <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener" style="color:#c4b5fd">Settings → API</a> اطلب API Key (اختار Developer، واكتب أي بيانات للموقع).<br>
+        3) انسخ <b>API Key (v3 auth)</b> والصقه هنا:
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="text" id="tmdbKey" dir="ltr" placeholder="مثال: 1a2b3c4d5e6f..." style="flex:1;min-width:220px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text);font:13px monospace">
+        <button class="btn btn-primary btn-sm" id="saveKey" type="button">حفظ وبدء التحسين</button>
+      </div>
+    </div>
+    <div class="count" id="count"></div>
+    <div class="grid" id="grid"></div>
+    <div class="pager">
+      <button class="btn btn-sm" id="next">التالي ←</button>
+      <span id="pageInfo"></span>
+      <button class="btn btn-sm" id="prev">→ السابق</button>
+    </div>
+  </main>
+
+  <div class="bulk" id="bulk">
+    <span id="bulkN"></span>
+    <button class="btn btn-sm btn-danger" id="bulkDel">مسح المحدد</button>
+    <button class="btn btn-sm" id="bulkClear">إلغاء التحديد</button>
+  </div>
+
+  <dialog id="dlg">
+    <h2>تعديل</h2>
+    <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:12px">
+      <img class="prev" id="prevImg" alt="">
+      <div style="flex:1">
+        <div class="field"><label for="fTitle">الاسم</label><input id="fTitle" maxlength="255"></div>
+        <div class="two">
+          <div class="field"><label for="fYear">السنة</label><input id="fYear" maxlength="10"></div>
+          <div class="field"><label for="fType">النوع</label>
+            <select id="fType"><option value="movie">فيلم</option><option value="series">مسلسل</option><option value="anime">أنمي</option><option value="cartoon">كرتون</option></select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="field"><label for="fRating">التقييم (0 - 10)</label><input id="fRating" type="number" min="0" max="10" step="0.1" placeholder="مثال: 8.2"></div>
+      <div class="field"><label for="fLang">اللغة</label>
+        <select id="fLang"><option value="ar">عربي</option><option value="en">أجنبي</option></select>
+      </div>
+    </div>
+    <div class="field"><label for="fBackdrop">صورة الخلفية (اختياري)</label><input id="fBackdrop" dir="ltr" placeholder="https://..."></div>
+    <div class="two"><div class="field"><label for="fTitleEn">الاسم الإنجليزي</label><input id="fTitleEn"></div><div class="field"><label for="fGenres">التصنيف</label><input id="fGenres"></div></div>
+    <div class="field"><label for="fOverview">الوصف</label><textarea id="fOverview" rows="3" maxlength="5000" style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text);font:13px 'Tajawal','DM Sans',sans-serif;outline:none;resize:vertical"></textarea></div>
+    <div class="field"><label for="fActors">الممثلون (مفصولين بفاصلة)</label><input id="fActors" maxlength="5000"></div>
+    <div class="field"><label for="fTrailer">التريلر</label><input id="fTrailer" dir="ltr" placeholder="https://youtube.com/..."></div>
+    <label class="chk"><input type="checkbox" id="fComing"> قريباً / Coming Soon</label>
+    <div class="field"><label for="fPoster">رابط الصورة (https://… أو /uploads/…)</label><input id="fPoster" dir="ltr" placeholder="https://..."></div>
+    <div class="field"><label for="fFile">أو ارفع صورة من جهازك (PNG / JPG / WEBP حتى 5MB)</label><input type="file" id="fFile" accept="image/png,image/jpeg,image/webp,image/gif"></div>
+    <div class="msg" id="dMsg"></div>
+    <div class="row-end">
+      <button class="btn btn-primary" id="save">حفظ</button>
+      <button class="btn" id="cancel">إلغاء</button>
+      <button class="btn btn-danger" id="clearPoster" title="شيل الصورة">شيل الصورة</button>
+    </div>
+  </dialog>
+
+  <dialog id="linksDlg">
+    <h2>روابط المشاهدة: <span id="linksTitle"></span></h2>
+    <div class="count" style="margin:0 0 10px">الفيلم: موسم 1 وحلقة 1. المسلسل: أضف صف لكل حلقة، وأضف سيرفرات لكل جودة لو حبيت.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+      <button class="btn btn-sm btn-primary" id="addEp" type="button">+ رابط حلقة</button>
+      <button class="btn btn-sm" id="addSrv" type="button">+ سيرفر</button>
+      <span class="count" id="linksCount" style="margin:0"></span>
+    </div>
+    <div id="linksRows" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="msg" id="linksMsg"></div>
+    <div class="row-end">
+      <button class="btn btn-primary" id="linksSave" type="button">حفظ الروابط</button>
+      <button class="btn" id="linksCancel" type="button">إلغاء</button>
+    </div>
+  </dialog>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { page: 1, limit: 48, total: 0, rows: [], sel: new Set(), editing: null };
+  var TYPES = { movie: "فيلم", series: "مسلسل", anime: "أنمي", cartoon: "كرتون" };
+
+  function api(url, opts) {
+    return fetch(url, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) throw new Error(d.error || "حصل خطأ");
+        return d;
+      });
+    });
+  }
+  function json(method, body) { return { method: method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }; }
+
+  function load() {
+    var p = new URLSearchParams({ page: state.page, limit: state.limit });
+    if ($("q").value.trim()) p.set("q", $("q").value.trim());
+    if ($("type").value) p.set("type", $("type").value);
+    if ($("noPoster").checked) p.set("noPoster", "1"); if ($("comingSoon").checked) p.set("comingSoon","1");
+    api("/api/admin/works?" + p).then(function (d) {
+      var pages = Math.max(1, Math.ceil(d.total / state.limit));
+      if (state.page > pages) { state.page = pages; return load(); }
+      state.rows = d.rows; state.total = d.total; render();
+    }).catch(function (e) { $("count").textContent = e.message; });
+  }
+
+  function render() {
+    var grid = $("grid"); grid.textContent = "";
+    var pages = Math.max(1, Math.ceil(state.total / state.limit));
+    $("count").textContent = "الإجمالي: " + state.total;
+    $("pageInfo").textContent = "صفحة " + state.page + " من " + pages;
+    $("prev").disabled = state.page <= 1; $("next").disabled = state.page >= pages;
+    state.rows.forEach(function (w) {
+      var c = document.createElement("div");
+      c.className = "card" + (state.sel.has(w.id) ? " sel" : "") + (w.no_poster ? " bad" : "");
+      var pick = document.createElement("input"); pick.type = "checkbox"; pick.className = "pick"; pick.checked = state.sel.has(w.id);
+      pick.addEventListener("change", function () { pick.checked ? state.sel.add(w.id) : state.sel.delete(w.id); c.classList.toggle("sel", pick.checked); bulk(); });
+      var img = document.createElement("img"); img.loading = "lazy"; img.alt = w.title;
+      var bad = !!w.no_poster;
+      if (!bad) img.src = w.poster;
+      img.onerror = function () { img.onerror = null; img.removeAttribute("src"); if (!c.querySelector(".warn")) c.append(warn()); c.classList.add("bad"); };
+      c.append(pick, img);
+      if (bad) c.append(warn()); if (w.coming_soon) { var cs=document.createElement("span"); cs.className="warn"; cs.style.right="8px"; cs.style.left="auto"; cs.textContent="قريباً"; c.append(cs); }
+      var body = document.createElement("div"); body.className = "body";
+      var t = document.createElement("div"); t.className = "t"; t.textContent = w.title;
+      var m = document.createElement("div"); m.className = "m"; m.textContent = (TYPES[w.type] || w.type) + " · " + (w.year || "—");
+      var acts = document.createElement("div"); acts.className = "acts";
+      var ed = document.createElement("button"); ed.className = "btn btn-sm"; ed.textContent = "تعديل"; ed.addEventListener("click", function () { openEdit(w); });
+      var lk = document.createElement("button"); lk.className = "btn btn-sm"; lk.textContent = "الروابط"; lk.addEventListener("click", function () { openLinks(w); });
+      var del = document.createElement("button"); del.className = "btn btn-sm btn-danger"; del.textContent = "مسح";
+      del.addEventListener("click", function () {
+        if (!confirm("مسح \"" + w.title + "\" نهائياً؟")) return;
+        api("/api/admin/works/bulk-delete", json("POST", { ids: [w.id] })).then(function () { state.sel.delete(w.id); load(); bulk(); }).catch(function (e) { alert(e.message); });
+      });
+      acts.append(ed, lk, del); body.append(t, m, acts); c.append(body); grid.append(c);
+    });
+    bulk();
+  }
+  function warn() { var s = document.createElement("span"); s.className = "warn"; s.textContent = "من غير صورة"; return s; }
+
+  function bulk() {
+    $("bulk").classList.toggle("on", state.sel.size > 0);
+    $("bulkN").textContent = "المحدد: " + state.sel.size;
+  }
+
+  function openEdit(w) {
+    state.editing = w;
+    $("fTitle").value = w.title; $("fYear").value = w.year || ""; $("fType").value = w.type;
+    $("fPoster").value = w.no_poster ? "" : (w.poster || ""); $("fComing").checked = !!w.coming_soon;
+    $("fRating").value = Number(w.rating) > 0 ? w.rating : ""; $("fTitleEn").value=w.title_en||""; $("fGenres").value=w.genres||""; $("fTrailer").value=w.trailer_url||""; $("fLang").value = w.lang || "ar"; $("fBackdrop").value = w.backdrop || ""; $("fFile").value = ""; $("dMsg").textContent = ""; $("dMsg").className = "msg";
+    $("fOverview").value = w.overview || ""; $("fActors").value = w.actors || "";
+    $("prevImg").src = w.no_poster ? "" : (w.poster || "");
+    $("dlg").showModal();
+  }
+  function dmsg(t, err) { $("dMsg").textContent = t; $("dMsg").className = "msg" + (err ? " err" : ""); }
+
+  $("fPoster").addEventListener("input", function () { $("prevImg").src = this.value.trim(); });
+  $("fFile").addEventListener("change", function () { var f = this.files[0]; if (f) $("prevImg").src = URL.createObjectURL(f); });
+  $("cancel").addEventListener("click", function () { $("dlg").close(); });
+  $("clearPoster").addEventListener("click", function () { $("fPoster").value = ""; $("fFile").value = ""; $("prevImg").removeAttribute("src"); });
+
+  $("save").addEventListener("click", async function () {
+    try {
+      dmsg("جاري الحفظ…");
+      var poster = $("fPoster").value.trim();
+      var file = $("fFile").files[0];
+      if (file) {
+        var up = await api("/api/admin/upload", { method: "POST", headers: { "Content-Type": file.type }, body: file });
+        poster = up.url;
+      }
+      await api("/api/admin/works/" + state.editing.id, json("PUT", {
+        title: $("fTitle").value, title_en: $("fTitleEn").value, genres: $("fGenres").value, trailer_url: $("fTrailer").value,
+        year: $("fYear").value, type: $("fType").value, poster: poster,
+        rating: $("fRating").value, lang: $("fLang").value, backdrop: $("fBackdrop").value, coming_soon: $("fComing").checked,
+        overview: $("fOverview").value, actors: $("fActors").value
+      }));
+      $("dlg").close(); load();
+    } catch (e) { dmsg(e.message, true); }
+  });
+
+  /* ---------- watch links editor ---------- */
+  var links = { work: null, rows: [] };
+  function linkRow(r) {
+    var row = document.createElement("div"); row.className = "link-row";
+    var kind = document.createElement("span"); kind.className = "kind"; kind.textContent = r.kind === "server" ? "سيرفر" : "حلقة";
+    var season = document.createElement("input"); season.type = "number"; season.min = "1"; season.value = r.season || 1; season.title = "الموسم";
+    var ep = document.createElement("input"); ep.type = "number"; ep.min = "1"; ep.value = r.episode || 1; ep.title = "الحلقة";
+    var name = document.createElement("input"); name.type = "text"; name.placeholder = r.kind === "server" ? "اسم السيرفر" : "اسم الحلقة"; name.value = r.name || "";
+    var url = document.createElement("input"); url.type = "text"; url.dir = "ltr"; url.placeholder = "https://..."; url.value = r.url || ""; url.className = "url";
+    var del = document.createElement("button"); del.type = "button"; del.className = "x"; del.textContent = "×"; del.title = "حذف";
+    season.addEventListener("input", function () { r.season = Math.max(1, Number(season.value) || 1); });
+    ep.addEventListener("input", function () { r.episode = Math.max(1, Number(ep.value) || 1); });
+    name.addEventListener("input", function () { r.name = name.value; });
+    url.addEventListener("input", function () { r.url = url.value; });
+    del.addEventListener("click", function () { links.rows = links.rows.filter(function (x) { return x !== r; }); drawLinks(); });
+    row.append(kind, season, ep, name, url, del);
+    return row;
+  }
+  function drawLinks() {
+    var box = $("linksRows"); box.textContent = "";
+    links.rows.forEach(function (r) { box.append(linkRow(r)); });
+    $("linksCount").textContent = links.rows.length ? links.rows.length + " رابط" : "مفيش روابط";
+  }
+  function addLink(kind) {
+    var w = links.work, season = 1, episode = 1;
+    if (kind === "episode" && w && w.type !== "movie") {
+      var eps = links.rows.filter(function (r) { return r.kind === "episode"; });
+      if (eps.length) { var last = eps[eps.length - 1]; season = last.season || 1; episode = (last.episode || 0) + 1; }
+    }
+    links.rows.push({ kind: kind, season: season, episode: episode, name: kind === "server" ? "Server 1" : "", url: "" });
+    drawLinks();
+    var inputs = $("linksRows").querySelectorAll(".link-row .url");
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  }
+  function openLinks(w) {
+    links.work = w; links.rows = [];
+    $("linksTitle").textContent = w.title;
+    $("linksMsg").textContent = "جاري تحميل الروابط…"; $("linksMsg").className = "msg";
+    $("linksRows").textContent = "";
+    $("linksDlg").showModal();
+    api("/api/titles/" + w.id).then(function (d) {
+      (d.episodes || []).forEach(function (e) {
+        links.rows.push({ kind: "episode", season: Number(e.season_number) || 1, episode: Number(e.episode_number) || 1, name: e.title || "", url: e.link || "" });
+      });
+      (d.servers || []).forEach(function (s) {
+        links.rows.push({ kind: "server", season: Number(s.season_number) || 1, episode: Number(s.episode_number) || 1, name: s.server_name || "", url: s.server_url || "" });
+      });
+      if (!links.rows.length) links.rows.push({ kind: "server", season: 1, episode: 1, name: "Server 1", url: "" });
+      $("linksMsg").textContent = "";
+      drawLinks();
+    }).catch(function (e) { $("linksMsg").className = "msg err"; $("linksMsg").textContent = e.message; });
+  }
+  $("addEp").addEventListener("click", function () { addLink("episode"); });
+  $("addSrv").addEventListener("click", function () { addLink("server"); });
+  $("linksCancel").addEventListener("click", function () { $("linksDlg").close(); });
+  $("linksSave").addEventListener("click", async function () {
+    var btn = this; btn.disabled = true;
+    try {
+      var episodes = links.rows.filter(function (r) { return r.kind === "episode" && String(r.url || "").trim(); })
+        .map(function (r) { return { season_number: r.season, episode_number: r.episode, title: String(r.name || "").trim(), link: String(r.url).trim() }; });
+      var servers = links.rows.filter(function (r) { return r.kind === "server" && String(r.url || "").trim(); })
+        .map(function (r) { return { season_number: r.season, episode_number: r.episode, server_name: String(r.name || "").trim() || "Server 1", server_url: String(r.url).trim() }; });
+      if (!episodes.length && !servers.length) {
+        $("linksMsg").className = "msg err"; $("linksMsg").textContent = "أضف رابط واحد على الأقل."; return;
+      }
+      var res = await api("/api/admin/works/" + links.work.id + "/links", json("PUT", { episodes: episodes, servers: servers }));
+      $("linksMsg").className = "msg";
+      $("linksMsg").textContent = "تم الحفظ: " + res.episodes + " حلقة و" + res.servers + " سيرفر.";
+      setTimeout(function () { $("linksDlg").close(); }, 800);
+    } catch (e) { $("linksMsg").className = "msg err"; $("linksMsg").textContent = e.message; }
+    finally { btn.disabled = false; }
+  });
+
+  $("bulkDel").addEventListener("click", function () {
+    var ids = Array.from(state.sel);
+    if (!ids.length || !confirm("مسح " + ids.length + " عنصر نهائياً؟")) return;
+    api("/api/admin/works/bulk-delete", json("POST", { ids: ids })).then(function () { state.sel.clear(); load(); }).catch(function (e) { alert(e.message); });
+  });
+  $("bulkClear").addEventListener("click", function () { state.sel.clear(); $("selAll").checked = false; render(); });
+  $("selAll").addEventListener("change", function () {
+    var on = this.checked; state.rows.forEach(function (w) { on ? state.sel.add(w.id) : state.sel.delete(w.id); }); render();
+  });
+
+  // TMDB enrichment: runs automatically in the background once a key is saved
+  var pollT;
+  function poll() {
+    clearInterval(pollT);
+    pollT = setInterval(async function () {
+      try {
+        var st = await api("/api/admin/enrich/status");
+        if (st.running || st.remaining > 0) { $("enrichMsg").className = "msg"; $("enrichMsg").textContent = "جاري جلب التقييمات والممثلين… متبقي " + st.remaining + " عمل"; load(); }
+        else { clearInterval(pollT); $("enrichMsg").textContent = "تم! كل الأعمال اتحدّثت" + (st.unmatched ? " (" + st.unmatched + " عمل ملقيناهوش في TMDB، ممكن تحط تقييمه يدوي من زرار تعديل)" : "."); load(); }
+      } catch (e) { clearInterval(pollT); }
+    }, 3500);
+  }
+  $("saveKey").addEventListener("click", async function () {
+    var btn = this, msg = $("enrichMsg"); btn.disabled = true; msg.className = "msg"; msg.textContent = "جاري التحقق من المفتاح…";
+    try {
+      await api("/api/admin/tmdb-key", json("POST", { key: $("tmdbKey").value }));
+      $("keyBox").classList.add("hidden"); msg.textContent = "تم حفظ المفتاح. بدأ جلب البيانات في الخلفية…"; poll();
+    } catch (e) { msg.className = "msg err"; msg.textContent = e.message; }
+    finally { btn.disabled = false; }
+  });
+  $("enrichBtn").addEventListener("click", async function () {
+    var msg = $("enrichMsg"); msg.className = "msg";
+    try {
+      var st = await api("/api/admin/enrich/status");
+      if (!st.hasKey) { $("keyBox").classList.remove("hidden"); msg.textContent = ""; $("tmdbKey").focus(); return; }
+      if (!st.remaining && st.unmatched && confirm("جرّب تاني مع " + st.unmatched + " عمل ملقيناهوش؟")) await api("/api/admin/enrich", json("POST", { retryUnmatched: true }));
+      msg.textContent = "جاري جلب البيانات…"; await api("/api/admin/enrich", json("POST", { refreshExisting: true })); poll();
+    } catch (e) { msg.className = "msg err"; msg.textContent = e.message; }
+  });
+  api("/api/admin/enrich/status").then(function (st) { if (!st.hasKey) $("keyBox").classList.remove("hidden"); else if (st.running || st.remaining > 0) poll(); }).catch(function () {});
+
+  var timer;
+  $("q").addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(function () { state.page = 1; state.sel.clear(); $("selAll").checked = false; load(); }, 300); });
+  ["type", "noPoster", "comingSoon"].forEach(function (id) { $(id).addEventListener("change", function () { state.page = 1; state.sel.clear(); $("selAll").checked = false; load(); }); });
+  $("prev").addEventListener("click", function () { state.page--; state.sel.clear(); $("selAll").checked = false; load(); window.scrollTo(0, 0); });
+  $("next").addEventListener("click", function () { state.page++; state.sel.clear(); $("selAll").checked = false; load(); window.scrollTo(0, 0); });
+
+  fetch("/api/me").then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
+    if (me && me.role === "admin") { $("area").classList.remove("hidden"); load(); }
+    else { $("denied").classList.remove("hidden"); if (me) $("deniedMsg").textContent = "الحساب ده مش أدمن."; }
+  }).catch(function () { $("denied").classList.remove("hidden"); });
+})();
+</script>
+</body>
+</html>

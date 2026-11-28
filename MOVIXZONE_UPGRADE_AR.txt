@@ -1,0 +1,43 @@
+ترقية MovixZone — Navigation + أعلى تقييم + الأكثر مشاهدة
+===========================================================
+
+تم تنفيذ التعديلات على المشروع الحالي بدون إعادة بناء الموقع من الصفر وبدون حذف بيانات المحتوى.
+
+الملفات المعدلة:
+- server.js
+  - إضافة عداد مشاهدات آمن نسبيًا مع cooldown لمدة 30 دقيقة لكل مستخدم/زائر.
+  - إضافة mostViewed إلى /api/home.
+  - إضافة views_count إلى بيانات الكتالوج.
+  - إضافة sort=views للبحث.
+- config/db.js
+  - إنشاء جدول work_views تلقائيًا إذا لم يكن موجودًا.
+- public/js/site.js
+  - إضافة Navigation سفلية للموبايل تضم الرئيسية + الأقسام الستة الأساسية.
+  - إغلاق قائمة الهاتف بعد اختيار أي رابط.
+  - إظهار عدد المشاهدات على البطاقات عندما يكون متاحًا.
+- public/js/home.js
+  - إضافة قسم ⭐ الأعلى تقييمًا.
+  - إضافة قسم 🔥 الأكثر مشاهدة.
+- public/js/watch.js
+  - تسجيل زيارة صفحة المشاهدة مرة واحدة كل 30 دقيقة لكل مستخدم/زائر.
+- public/css/site.css
+  - تحسين Navigation للموبايل، اللمس، المسافات، الـresponsive، وشكل شريط الأقسام.
+
+قاعدة البيانات:
+- لا يتم حذف أو تعديل أي works/episodes/episode_servers/users.
+- جدول work_views فقط يتم إنشاؤه إذا لم يكن موجودًا.
+- يوجد SQL يدوي أيضًا في:
+  database/migration_add_views.sql
+
+لو قاعدة البيانات موجودة بالفعل:
+1) شغل المشروع بالطريقة المعتادة.
+2) initDb سيُنشئ work_views تلقائيًا.
+أو نفّذ database/migration_add_views.sql يدويًا على قاعدة movixzone.
+
+اختبار syntax:
+- node --check server.js
+- node --check config/db.js
+- node --check public/js/site.js
+- node --check public/js/home.js
+- node --check public/js/watch.js
+تم اجتياز فحص JavaScript بدون أخطاء Syntax.
