@@ -91,3 +91,6 @@ This repository is intended to demonstrate application development. It does not 
 ## Credits
 
 Built as a learning and portfolio project by the repository owner, with assistance from AI development tools.
+## Website Preview
+
+![MovixZone Homepage](./movixzone-homepage.jpg)
